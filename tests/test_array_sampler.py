@@ -113,6 +113,12 @@ class TestArraySampler:
         with pytest.raises(InvalidWeightError):
             _ = sampler.sample(["a", "b"])
 
+    def test_weights_with_an_overflowing_sum_are_rejected(self) -> None:
+        sampler: ArraySampler[int] = ArraySampler(SampleCount(1), weight_of=lambda _: 1e308)
+        assert sampler.sample([1]).items == (1,)
+        with pytest.raises(InvalidWeightError, match="sum of weights"):
+            _ = sampler.sample([1, 2])
+
     def test_zero_sample_from_empty_population(self) -> None:
         sampler: ArraySampler[int] = ArraySampler(SampleCount(0))
         assert len(sampler.sample(range(0))) == 0

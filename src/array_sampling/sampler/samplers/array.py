@@ -63,7 +63,7 @@ class ArraySampler[T](Sampler[T]):
         Raises
         ------
         InvalidWeightError
-            If a weight is negative or not finite.
+            If a weight is negative or not finite, or the sum of the weights overflows.
         InsufficientPopulationError
             If the population cannot supply the requested sample.
         """

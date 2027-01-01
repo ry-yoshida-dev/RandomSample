@@ -57,6 +57,8 @@ class WeightValidator:
             WeightValidator.validate_weight(weight, position)
             for position, weight in enumerate(weights)
         ]
-        if not math.isfinite(math.fsum(validated_weights)):
-            raise InvalidWeightError("The sum of weights must be finite.")
+        try:
+            _ = math.fsum(validated_weights)
+        except OverflowError as error:
+            raise InvalidWeightError("The sum of weights must be finite.") from error
         return validated_weights
