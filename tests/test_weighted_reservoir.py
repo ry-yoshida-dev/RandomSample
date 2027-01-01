@@ -23,6 +23,17 @@ class TestWeightedReservoir:
         with pytest.raises(InvalidWeightError):
             reservoir.add("a", -1.0)
 
+    def test_zero_capacity_only_counts(self) -> None:
+        reservoir: WeightedReservoir[int] = WeightedReservoir(0)
+        reservoir.extend(range(1, 5), float)
+        assert reservoir.capacity == 0
+        assert reservoir.seen_count == 4
+        assert len(reservoir.result()) == 0
+
+    def test_negative_capacity_is_rejected(self) -> None:
+        with pytest.raises(InvalidSampleSizeError):
+            _ = WeightedReservoir[int](-1)
+
 
 class TestWeightedReservoirSampler:
     def test_heavier_elements_are_preferred(self) -> None:
@@ -37,3 +48,8 @@ class TestWeightedReservoirSampler:
         weights: dict[str, float] = {}
         with pytest.raises(InvalidSampleSizeError):
             _ = WeightedReservoirSampler(-1, weights.__getitem__)
+
+    def test_zero_capacity_keeps_nothing(self) -> None:
+        sampler: WeightedReservoirSampler[int] = WeightedReservoirSampler(0, float)
+        assert sampler.capacity == 0
+        assert len(sampler.sample(range(1, 5))) == 0

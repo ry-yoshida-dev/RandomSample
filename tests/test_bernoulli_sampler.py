@@ -43,3 +43,9 @@ class TestBernoulliSampler:
     def test_invalid_probability_is_rejected(self, probability: float) -> None:
         with pytest.raises(InvalidSampleSizeError):
             _ = BernoulliSampler[int](probability)
+
+    def test_stream_ends_with_the_population(self) -> None:
+        sampler: BernoulliSampler[int] = BernoulliSampler(0.5, RandomGenerator.from_seed(3))
+        same: BernoulliSampler[int] = BernoulliSampler(0.5, RandomGenerator.from_seed(3))
+        assert sampler.probability == 0.5
+        assert tuple(sampler.stream(range(100))) == same.sample(range(100)).items

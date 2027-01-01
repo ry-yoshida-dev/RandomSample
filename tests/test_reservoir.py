@@ -54,3 +54,7 @@ class TestReservoirSampler:
     def test_negative_capacity_is_rejected(self) -> None:
         with pytest.raises(InvalidSampleSizeError):
             _ = ReservoirSampler[int](-1)
+
+    def test_capacity_is_kept(self) -> None:
+        assert ReservoirSampler[int](3).capacity == 3
+        assert UniformReservoir[int](3).capacity == 3

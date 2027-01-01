@@ -73,3 +73,24 @@ class TestStratumAllocator:
             {"a": 1, "b": 1}, 10, ReplacementMode.SWR
         )
         assert allocation == {"a": 5, "b": 5}
+
+    @pytest.mark.parametrize("strategy", list(AllocationStrategy))
+    def test_small_totals_are_allocated_completely(self, strategy: AllocationStrategy) -> None:
+        allocator = StratumAllocator(strategy)
+        sizes: dict[str, int] = {"a": 5, "b": 2}
+        assert allocator.allocate(sizes, 0, ReplacementMode.SWOR) == {"a": 0, "b": 0}
+        assert allocator.allocate(sizes, 1, ReplacementMode.SWOR) == {"a": 1, "b": 0}
+        assert allocator.allocate(sizes, 7, ReplacementMode.SWOR) == sizes
+
+    def test_total_equal_to_the_minimums_is_enough(self) -> None:
+        allocator = StratumAllocator(AllocationStrategy.PROPORTIONAL, minimum_per_stratum=3)
+        allocation = allocator.allocate({"a": 90, "b": 10}, 6, ReplacementMode.SWOR)
+        assert allocation == {"a": 3, "b": 3}
+
+    def test_negative_amounts_are_rejected(self) -> None:
+        with pytest.raises(InvalidSampleSizeError, match="minimum_per_stratum"):
+            _ = StratumAllocator(AllocationStrategy.EQUAL, minimum_per_stratum=-1)
+        with pytest.raises(InvalidSampleSizeError, match="Total"):
+            _ = StratumAllocator(AllocationStrategy.EQUAL).allocate(
+                {"a": 1}, -1, ReplacementMode.SWOR
+            )

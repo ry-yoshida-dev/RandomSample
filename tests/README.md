@@ -9,6 +9,7 @@ Pytest suite covering seeded deterministic behaviour, statistical sanity checks,
 | Component | Responsibility |
 | --- | --- |
 | [test_sampler.py](test_sampler.py) | Every sampler honours the shared `Sampler` contract. |
+| [test_random_generator.py](test_random_generator.py) | The open unit interval and the result type. |
 | [test_sample_size.py](test_sample_size.py) | Count / fraction resolution and validation. |
 | [test_array_sampler.py](test_array_sampler.py) | Uniform and weighted array sampling. |
 | [test_reservoir.py](test_reservoir.py) | Algorithm L reservoir and its sampler. |

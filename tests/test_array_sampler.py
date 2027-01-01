@@ -116,3 +116,22 @@ class TestArraySampler:
     def test_zero_sample_from_empty_population(self) -> None:
         sampler: ArraySampler[int] = ArraySampler(SampleCount(0))
         assert len(sampler.sample(range(0))) == 0
+
+    @pytest.mark.parametrize("replacement", list(ReplacementMode))
+    def test_zero_sample_ignores_missing_weights(self, replacement: ReplacementMode) -> None:
+        sampler: ArraySampler[int] = ArraySampler(
+            SampleCount(0), replacement=replacement, weight_of=lambda _: 0.0
+        )
+        assert len(sampler.sample([1, 2])) == 0
+
+    def test_replacement_needs_something_to_draw_from(self) -> None:
+        uniform: ArraySampler[int] = ArraySampler(SampleCount(2), replacement=ReplacementMode.SWR)
+        with pytest.raises(InsufficientPopulationError) as error:
+            _ = uniform.sample([])
+        assert (error.value.requested, error.value.available) == (2, 0)
+        weighted: ArraySampler[int] = ArraySampler(
+            SampleCount(2), replacement=ReplacementMode.SWR, weight_of=lambda _: 0.0
+        )
+        with pytest.raises(InsufficientPopulationError) as error:
+            _ = weighted.sample([1, 2])
+        assert (error.value.requested, error.value.available) == (2, 0)

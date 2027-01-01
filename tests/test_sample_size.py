@@ -28,3 +28,12 @@ class TestSampleSize:
     def test_invalid_fraction_is_rejected(self, invalid_fraction: float) -> None:
         with pytest.raises(InvalidSampleSizeError):
             _ = SampleFraction(invalid_fraction)
+
+    @pytest.mark.parametrize(
+        ("rounding_mode", "expected"),
+        [(RoundingMode.FLOOR, 2), (RoundingMode.CEIL, 3), (RoundingMode.NEAREST, 2)],
+    )
+    def test_rounding_modes_differ_below_a_half(
+        self, rounding_mode: RoundingMode, expected: int
+    ) -> None:
+        assert SampleFraction(0.24, rounding_mode).resolve(10) == expected
