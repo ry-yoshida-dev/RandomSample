@@ -46,6 +46,14 @@ class TestReservoirSampler:
         for element in range(50):
             assert inclusion_counts[element] / trial_count == pytest.approx(0.1, abs=0.025)
 
+    def test_the_first_element_after_the_capacity_is_kept_by_chance(self) -> None:
+        sampler: ReservoirSampler[int] = ReservoirSampler(2, RandomGenerator.from_seed(3))
+        inclusion_counts: Counter[int] = Counter()
+        for _ in range(10_000):
+            inclusion_counts.update(sampler.sample(range(3)).items)
+        for element in range(3):
+            assert inclusion_counts[element] / 10_000 == pytest.approx(2 / 3, abs=0.02)
+
     def test_each_sample_starts_from_an_empty_reservoir(self) -> None:
         sampler: ReservoirSampler[int] = ReservoirSampler(10, RandomGenerator.from_seed(0))
         _ = sampler.sample(range(1_000))

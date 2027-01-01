@@ -87,6 +87,11 @@ class TestStratumAllocator:
         allocation = allocator.allocate({"a": 90, "b": 10}, 6, ReplacementMode.SWOR)
         assert allocation == {"a": 3, "b": 3}
 
+    def test_a_minimum_counts_toward_the_size_of_a_stratum(self) -> None:
+        allocator = StratumAllocator(AllocationStrategy.EQUAL, minimum_per_stratum=1)
+        allocation = allocator.allocate({"tiny": 2, "big": 100}, 30, ReplacementMode.SWOR)
+        assert allocation == {"tiny": 2, "big": 28}
+
     def test_negative_amounts_are_rejected(self) -> None:
         with pytest.raises(InvalidSampleSizeError, match="minimum_per_stratum"):
             _ = StratumAllocator(AllocationStrategy.EQUAL, minimum_per_stratum=-1)
